@@ -1,0 +1,41 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: android@15.1.0
+            build: android
+          - os: macos-26
+            platform: ios@8.2.0
+            build: ios --emulator
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Installs the packed npm file, so a mistake in the "files" list fails the build.
+      - name: Build a blank app with the plugin
+        run: |
+          npm install --global cordova@13.0.0
+          npm pack --pack-destination "$RUNNER_TEMP"
+          cordova create "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          cordova platform add ${{ matrix.platform }}
+          cordova plugin add "file:$(ls "$RUNNER_TEMP"/cordova-plugin-uniquedeviceid-*.tgz)"
+          cordova build ${{ matrix.build }}
