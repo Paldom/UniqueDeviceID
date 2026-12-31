@@ -38,11 +38,9 @@
             </feature>
         </config-file>
         
-        <header-file src="src/ios/UICKeyChainStore.h" />
-        <source-file src="src/ios/UICKeyChainStore.m" />
-
         <header-file src="src/ios/CDVUniqueDeviceID.h" />
         <source-file src="src/ios/CDVUniqueDeviceID.m" />
+        <resource-file src="src/ios/CDVUniqueDeviceID.bundle" target="CDVUniqueDeviceID.bundle" />
 
         <framework src="Security.framework" />
     </platform>
